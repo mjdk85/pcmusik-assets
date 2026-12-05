@@ -1,0 +1,26 @@
+{
+  "name": "pcmusik-assets",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "manifest": "node scripts/build-manifest.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mjdk85/pcmusik-assets.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/mjdk85/pcmusik-assets/issues"
+  },
+  "homepage": "https://github.com/mjdk85/pcmusik-assets#readme",
+  "devDependencies": {
+    "sharp": "^0.35.6"
+  },
+  "private": true
+}

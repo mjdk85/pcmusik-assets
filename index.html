@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PC Musik – billedarkiv</title>
+<style>
+  :root { --bg:#f6f6f4; --card:#fff; --text:#1d1d1b; --muted:#6b6b66; --line:#e3e3df; --accent:#1f5fbf; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); }
+  header { position:sticky; top:0; z-index:1; background:rgba(246,246,244,.95); backdrop-filter:blur(6px); border-bottom:1px solid var(--line); padding:16px 24px; display:flex; flex-wrap:wrap; gap:12px 20px; align-items:center; }
+  h1 { font-size:18px; margin:0; font-weight:650; }
+  .count { color:var(--muted); }
+  .actions { margin-left:auto; display:flex; gap:10px; align-items:center; }
+  button, .link { font:inherit; font-size:14px; border:1px solid var(--line); background:var(--card); color:var(--text); padding:7px 12px; border-radius:7px; cursor:pointer; text-decoration:none; }
+  button:hover, .link:hover { border-color:#b9b9b3; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  button.ok { background:#2e7d32; border-color:#2e7d32; color:#fff; }
+  main { padding:24px; display:grid; gap:20px; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); }
+  figure { margin:0; background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; display:flex; flex-direction:column; }
+  figure a { display:block; aspect-ratio:4/3; background:#ecece8; }
+  figure img { width:100%; height:100%; object-fit:cover; display:block; }
+  figcaption { padding:12px 14px 14px; display:flex; flex-direction:column; gap:6px; flex:1; }
+  .name { font-weight:600; font-family:ui-monospace,Consolas,monospace; font-size:13px; word-break:break-all; }
+  .dim { color:var(--muted); font-size:13px; }
+  .alt { font-size:14px; flex:1; }
+  .alt.empty { color:var(--muted); font-style:italic; }
+  figcaption button { align-self:flex-start; margin-top:4px; }
+  .msg { padding:40px 24px; color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>PC Musik – billedarkiv</h1>
+  <span class="count" id="count"></span>
+  <div class="actions">
+    <a class="link" href="manifest.json">manifest.json</a>
+    <button class="primary" id="copyAll" disabled>Kopiér alle URL'er</button>
+  </div>
+</header>
+<main id="grid"><p class="msg">Indlæser…</p></main>
+<script>
+(async () => {
+  const grid = document.getElementById("grid");
+  const abs = (u) => new URL(u, location.href).href;
+
+  async function copy(text, btn) {
+    try { await navigator.clipboard.writeText(text); }
+    catch {
+      const ta = document.createElement("textarea");
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      document.execCommand("copy"); ta.remove();
+    }
+    const old = btn.textContent;
+    btn.textContent = "Kopieret ✓"; btn.classList.add("ok");
+    setTimeout(() => { btn.textContent = old; btn.classList.remove("ok"); }, 1500);
+  }
+
+  let data;
+  try {
+    const res = await fetch("manifest.json", { cache: "no-cache" });
+    if (!res.ok) throw new Error(res.status);
+    data = await res.json();
+  } catch (e) {
+    grid.innerHTML = '<p class="msg">Kunne ikke indlæse manifest.json.</p>';
+    return;
+  }
+
+  const images = data.images || [];
+  document.getElementById("count").textContent = images.length + " billeder";
+  grid.textContent = "";
+
+  for (const img of images) {
+    const url = abs(img.url || "images/" + img.filename);
+    const thumb = img.webp_url ? abs(img.webp_url) : url;
+    const fig = document.createElement("figure");
+
+    const a = document.createElement("a");
+    a.href = url; a.target = "_blank"; a.rel = "noopener";
+    const el = document.createElement("img");
+    el.src = thumb; el.alt = img.alt || ""; el.loading = "lazy";
+    a.appendChild(el);
+
+    const cap = document.createElement("figcaption");
+    const name = document.createElement("div"); name.className = "name"; name.textContent = img.filename;
+    const dim = document.createElement("div"); dim.className = "dim";
+    const kb = img.filesize ? " · " + Math.round(img.filesize / 1024) + " KB" : "";
+    dim.textContent = (img.width && img.height ? img.width + " × " + img.height + " px" : "") + kb;
+    const alt = document.createElement("div");
+    alt.className = "alt" + (img.alt ? "" : " empty");
+    alt.textContent = img.alt || "(ingen alt-tekst)";
+    const btn = document.createElement("button");
+    btn.textContent = "Kopiér URL";
+    btn.addEventListener("click", () => copy(url, btn));
+
+    cap.append(name, dim, alt, btn);
+    fig.append(a, cap);
+    grid.appendChild(fig);
+  }
+
+  const all = document.getElementById("copyAll");
+  all.disabled = images.length === 0;
+  all.addEventListener("click", () =>
+    copy(images.map((i) => abs(i.url || "images/" + i.filename)).join("\n"), all));
+})();
+</script>
+</body>
+</html>
