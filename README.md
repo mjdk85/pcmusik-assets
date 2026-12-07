@@ -6,11 +6,13 @@ Offentlige billeder til PC Musik (Tølløse), serveret via GitHub Pages.
 - Manifest: https://mjdk85.github.io/pcmusik-assets/manifest.json
 - Billeder: `https://mjdk85.github.io/pcmusik-assets/images/<filnavn>`
 
+Samlingen indeholder alle billeder fra PC Musiks Facebook-side (hentet december 2026), uden dubletter og uden billeder med påført tekst, memes og grafik. Nyeste billede har det laveste nummer.
+
 Hvert billede findes som original (`.jpg`) og som `.webp` (maks. 1920 px bred, kvalitet 82).
 
 ## Tilføj flere billeder
 
-1. Læg billedfilen (jpg/png) i `images/`. Brug små bogstaver og bindestreger i filnavnet, fx `pc-musik-35.jpg`.
+1. Læg billedfilen (jpg/png) i `images/`. Brug små bogstaver og bindestreger i filnavnet, fx `pc-musik-415.jpg`.
 2. Generér manifestet (laver også `.webp`-versionen):
 
    ```
@@ -41,3 +43,4 @@ GitHub Pages opdaterer typisk inden for 1–2 minutter.
 | `alt` | Dansk alt-tekst |
 | `fbid` | Facebook-foto-ID, hvis billedet kommer fra Facebook |
 | `facebook_caption` | Billedtekst fra Facebook, hvis der var en |
+| `note` | Valgfri bemærkning, fx at billedet er et fritlagt producentbillede |
